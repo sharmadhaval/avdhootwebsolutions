@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const heroSlides = document.querySelectorAll('.hero-slide');
   const heroTabBtns = document.querySelectorAll('.hero-tab-btn');
   const slideCardsGroups = document.querySelectorAll('.slide-cards-group');
+  const heroBannerImgWrappers = document.querySelectorAll('.hero-banner-image-wrapper');
   const currentSlideNumEl = document.querySelector('.current-slide-num');
   const heroProgressFill = document.querySelector('.hero-progress-fill');
   const heroPrevBtn = document.querySelector('.hero-prev-btn');
@@ -73,14 +74,30 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       // Update Tabs
+      const heroTabsContainer = document.querySelector('.hero-tabs');
       heroTabBtns.forEach((tab, idx) => {
         if (idx === currentHeroIndex) {
           tab.classList.add('active');
           tab.setAttribute('aria-selected', 'true');
-          tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          // Scroll only the tabs container horizontally if overflowed, NEVER scroll the browser window
+          if (heroTabsContainer && heroTabsContainer.scrollWidth > heroTabsContainer.clientWidth) {
+            heroTabsContainer.scrollTo({
+              left: tab.offsetLeft - (heroTabsContainer.clientWidth / 2) + (tab.offsetWidth / 2),
+              behavior: 'smooth'
+            });
+          }
         } else {
           tab.classList.remove('active');
           tab.setAttribute('aria-selected', 'false');
+        }
+      });
+
+      // Update Banner Images
+      heroBannerImgWrappers.forEach((wrapper, idx) => {
+        if (idx === currentHeroIndex) {
+          wrapper.classList.add('active');
+        } else {
+          wrapper.classList.remove('active');
         }
       });
 
@@ -124,7 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resetHeroAutoPlay();
     });
 
-    // Auto Play with Pause on Hover
+    // Auto Play with Pause on Hover & when out of viewport
     function startHeroAutoPlay() {
       stopHeroAutoPlay();
       heroAutoPlayTimer = setInterval(() => {
@@ -133,7 +150,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function stopHeroAutoPlay() {
-      if (heroAutoPlayTimer) clearInterval(heroAutoPlayTimer);
+      if (heroAutoPlayTimer) {
+        clearInterval(heroAutoPlayTimer);
+        heroAutoPlayTimer = null;
+      }
     }
 
     function resetHeroAutoPlay() {
@@ -143,6 +163,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     heroSliderSection?.addEventListener('mouseenter', stopHeroAutoPlay);
     heroSliderSection?.addEventListener('mouseleave', startHeroAutoPlay);
+
+    // Pause autoplay when hero section is scrolled out of viewport
+    if ('IntersectionObserver' in window && heroSliderSection) {
+      const heroObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            startHeroAutoPlay();
+          } else {
+            stopHeroAutoPlay();
+          }
+        });
+      }, { threshold: 0.1 });
+      heroObserver.observe(heroSliderSection);
+    }
 
     // Initial setup
     goToHeroSlide(0);
