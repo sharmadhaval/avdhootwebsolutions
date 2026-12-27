@@ -1871,9 +1871,9 @@ textarea.form-control {
 .clients-marquee {
   display: flex;
   align-items: center;
-  gap: 3.5rem;
+  gap: 2.5rem;
   width: max-content;
-  animation: marqueeScroll 24s linear infinite;
+  animation: marqueeScroll 32s linear infinite;
 }
 
 .clients-marquee:hover {
@@ -1887,21 +1887,25 @@ textarea.form-control {
 
 .client-logo-item {
   flex: 0 0 auto;
-  height: 60px;
+  height: 76px;
+  min-width: 140px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.5rem 1.5rem;
-  background: var(--bg-main);
+  padding: 0.6rem 1.5rem;
+  background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   transition: all var(--transition-normal);
-  filter: grayscale(20%);
-  opacity: 0.88;
+  opacity: 0.92;
+}
+
+.client-logo-item.client-logo-dark {
+  background: #000000;
+  border-color: #111827;
 }
 
 .client-logo-item:hover {
-  filter: grayscale(0%);
   opacity: 1;
   transform: translateY(-4px);
   border-color: var(--primary-glow);
@@ -1909,8 +1913,10 @@ textarea.form-control {
 }
 
 .client-logo-item img {
-  max-height: 44px;
+  max-height: 54px;
+  max-width: 210px;
   width: auto;
+  height: auto;
   object-fit: contain;
 }
 
@@ -1961,16 +1967,19 @@ textarea.form-control {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-main);
+  background: #ffffff;
   border-radius: var(--radius-md);
-  padding: 1rem;
+  padding: 0.75rem 1rem;
   margin-bottom: 1.5rem;
   border: 1px solid var(--border-color);
 }
 
 .client-card-logo img {
-  max-height: 52px;
+  max-height: 54px;
+  max-width: 100%;
   width: auto;
+  height: auto;
+  object-fit: contain;
 }
 
 .client-badge-tag {
