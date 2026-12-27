@@ -337,31 +337,55 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ------------------------------------------------------------------------
-     7. Video Player Modal
+     7. Video Player Modal (YouTube Facade / Shorts & Standard Videos)
      ------------------------------------------------------------------------ */
-  const videoPlayBtn = document.querySelector('.play-btn');
+  const videoTriggers = document.querySelectorAll('[data-video-id]');
   const videoModal = document.querySelector('.video-modal');
+  const videoModalContent = document.querySelector('.video-modal-content');
   const videoModalClose = document.querySelector('.video-modal-close');
   const iframePlayer = document.querySelector('#video-iframe');
 
-  videoPlayBtn?.addEventListener('click', () => {
-    if (videoModal && iframePlayer) {
-      iframePlayer.setAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1');
-      videoModal.classList.add('active');
-    }
+  function openVideoModal(videoId, videoType, videoTitle) {
+    if (!videoModal || !iframePlayer || !videoId) return;
+    const isShort = videoType === 'short';
+    videoModalContent?.classList.toggle('is-short', isShort);
+    iframePlayer.setAttribute('title', videoTitle || 'Avdhoot Web Solutions Video Player');
+    iframePlayer.setAttribute('src', `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`);
+    videoModal.classList.add('active');
+    videoModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeVideoModal() {
+    if (!videoModal || !iframePlayer) return;
+    iframePlayer.setAttribute('src', '');
+    videoModal.classList.remove('active');
+    videoModal.setAttribute('aria-hidden', 'true');
+    videoModalContent?.classList.remove('is-short');
+    document.body.style.overflow = '';
+  }
+
+  videoTriggers.forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      openVideoModal(
+        trigger.getAttribute('data-video-id'),
+        trigger.getAttribute('data-video-type'),
+        trigger.getAttribute('data-video-title')
+      );
+    });
   });
 
-  videoModalClose?.addEventListener('click', () => {
-    if (videoModal && iframePlayer) {
-      iframePlayer.setAttribute('src', '');
-      videoModal.classList.remove('active');
-    }
-  });
+  videoModalClose?.addEventListener('click', closeVideoModal);
 
   videoModal?.addEventListener('click', (e) => {
     if (e.target === videoModal) {
-      iframePlayer?.setAttribute('src', '');
-      videoModal.classList.remove('active');
+      closeVideoModal();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && videoModal?.classList.contains('active')) {
+      closeVideoModal();
     }
   });
 
